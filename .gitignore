@@ -1,0 +1,10 @@
+# Ambiente virtual e caches do Python
+.venv/
+__pycache__/
+*.pyc
+
+# Bancos de teste gerados ao rodar a simulação
+catraca-sd/dados/
+
+# macOS
+.DS_Store

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catraca Universitária · Sistemas Distribuídos</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Catraca Universitária <span>· microsserviços na AWS (simulação)</span></h1>
+    <p>Cada caixa do diagrama é um processo Python separado, em sua própria porta, conversando pela rede.</p>
+  </div>
+  <label class="velocidade">
+    Velocidade da animação
+    <input type="range" id="velocidade" min="120" max="1600" step="20" value="750">
+    <span id="velocidade-txt"></span>
+  </label>
+</header>
+
+<main class="grade">
+  <!-- ======= COLUNA LATERAL: quem gera as requisições ======= -->
+  <aside class="lateral">
+    <section class="cartao">
+      <h2><span class="num">1</span> Catraca</h2>
+      <label>Aluno (carteirinha)
+        <select id="aluno"></select>
+      </label>
+      <label>Prédio
+        <select id="predio">
+          <option>Bloco A</option>
+          <option>Bloco B</option>
+          <option>Biblioteca</option>
+        </select>
+      </label>
+      <div class="botoes">
+        <button id="entrar" class="primario">Passar cartão · entrada</button>
+        <button id="sair">Saída</button>
+      </div>
+      <div id="visor" class="visor">Aproxime a carteirinha</div>
+    </section>
+
+    <section class="cartao">
+      <h2><span class="num">2</span> Secretaria</h2>
+      <div id="secretaria" class="secretaria"></div>
+    </section>
+
+    <section class="cartao">
+      <h2><span class="num">3</span> Simular falhas</h2>
+      <p class="dica">Derrube um serviço e veja o ALB desviar o tráfego ou a fila acumular mensagens.</p>
+      <ul id="falhas" class="falhas"></ul>
+    </section>
+
+    <section class="cartao">
+      <h2>Ocupação agora</h2>
+      <div id="ocupacao" class="ocupacao"></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Notificações enviadas</h2>
+      <ul id="notificacoes" class="notificacoes"></ul>
+    </section>
+  </aside>
+
+  <!-- ======= CENTRO: o que acontece por dentro ======= -->
+  <section class="centro">
+    <details class="cartao roteiro">
+      <summary>Roteiro de demonstração (sugestão para a apresentação)</summary>
+      <ol>
+        <li><b>Caminho feliz:</b> Ana Souza entra no Bloco A. Siga as setas: navegador → ALB → Acesso → 1 leitura no DynamoDB → resposta. Só depois, pela fila, o Registro grava o histórico.</li>
+        <li><b>Pendência financeira:</b> Bruno Lima tenta entrar e é barrado. A Notificação avisa o aluno.</li>
+        <li><b>Consistência eventual:</b> na Secretaria, pague a mensalidade do Bruno. O Financeiro publica um evento e o Acesso atualiza a visão materializada. Tente entrar de novo.</li>
+        <li><b>Balanceamento e tolerância a falhas:</b> derrube o <i>acesso-A</i>. O ALB passa a mandar tudo para o <i>acesso-B</i> e a catraca nem percebe.</li>
+        <li><b>Fila como amortecedor:</b> derrube o <i>registro</i>, passe vários cartões (todos continuam sendo liberados) e veja a fila-registro crescer. Religue e veja as mensagens serem processadas.</li>
+        <li><b>Matrícula trancada:</b> Carla Mendes está com a matrícula trancada. Reative na Secretaria e tente de novo.</li>
+      </ol>
+    </details>
+
+    <section class="cartao">
+      <div class="cab-cartao">
+        <h2>Arquitetura · caminho da requisição</h2>
+        <div class="legenda" id="legenda"></div>
+      </div>
+      <svg id="diagrama" viewBox="0 0 1100 600" role="img" aria-label="Diagrama dos microsserviços"></svg>
+    </section>
+
+    <div class="duas-colunas">
+      <section class="cartao">
+        <div class="cab-cartao">
+          <h2>Linha do tempo da requisição</h2>
+          <button id="mostrar-tudo" class="pequeno">Mostrar tudo</button>
+        </div>
+        <div id="traces" class="traces"></div>
+        <ol id="linha-do-tempo" class="linha-do-tempo">
+          <li class="vazio">Faça uma ação na catraca ou na secretaria para ver o caminho completo aqui.</li>
+        </ol>
+      </section>
+
+      <section class="cartao">
+        <div class="cab-cartao">
+          <h2>Bancos de dados (DynamoDB)</h2>
+        </div>
+        <p class="dica">Cada serviço é dono das suas tabelas. Linhas alteradas piscam.</p>
+        <div id="abas" class="abas"></div>
+        <div id="tabela" class="tabela-wrap"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
